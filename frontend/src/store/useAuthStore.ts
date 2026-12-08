@@ -1,18 +1,25 @@
 import { create } from "zustand";
 import { axiosInstance } from "../lib/axios";
+import toast from "react-hot-toast";
+
+interface User {
+  email: string;
+  full_name: string;
+  password: string;
+}
 
 interface AuthUserState {
-  authUser?: {
-    email: string;
-    password: string;
-  } | null;
+  authUser?: User | null;
+  isSigningUp: boolean;
   isCheckingAuth: boolean;
   checkAuth: () => void;
+  signup: (data: User) => void;
 }
 
 export const useAuthStore = create<AuthUserState>((set) => ({
   authUser: null,
   isCheckingAuth: true,
+  isSigningUp: false,
 
   checkAuth: async () => {
     try {
@@ -23,6 +30,20 @@ export const useAuthStore = create<AuthUserState>((set) => ({
       set({ authUser: null });
     } finally {
       set({ isCheckingAuth: false });
+    }
+  },
+
+  signup: async (data: User) => {
+    set({ isSigningUp: true });
+    try {
+      const res = await axiosInstance.post("/auth/signup", data);
+
+      toast.success("Account created successfully !");
+    } catch (error) {
+      //@ts-expect-error Dans cette version, nous ne préoccuperons pas tellement du typage.
+      toast.error(error!.response.data.message);
+    } finally {
+      set({ isSigningUp: false });
     }
   },
 }));
