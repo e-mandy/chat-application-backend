@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
 import BorderAnimatedContainer from "../components/BorderAnimatedContainer";
-import { MessageCircleIcon, UserIcon } from "lucide-react";
+import {
+  LoaderIcon,
+  MailIcon,
+  MessageCircleIcon,
+  UserIcon,
+} from "lucide-react";
+import { Link } from "react-router";
 
 function SignUpPage() {
   const [formData, setFormData] = useState({
@@ -32,6 +38,7 @@ function SignUpPage() {
 
                 {/** FORM */}
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {/** FULL NAME */}
                   <div>
                     <label className="auth-input-label">Full Name</label>
                     <div className="relative">
@@ -46,10 +53,70 @@ function SignUpPage() {
                           })
                         }
                         className="input"
+                        placeholder="John Doe"
                       />
                     </div>
                   </div>
+
+                  {/** email */}
+                  <div>
+                    <label className="auth-input-label">Email</label>
+                    <div className="relative">
+                      <MailIcon className="auth-input-icon" />
+                      <input
+                        type="email"
+                        placeholder="johndoe@gmail.com"
+                        value={formData.email}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            email: e.target.value,
+                          })
+                        }
+                        className="input"
+                      />
+                    </div>
+                  </div>
+
+                  {/** PASSWORD */}
+                  <div>
+                    <label className="auth-input-label">Password</label>
+                    <div className="relative">
+                      <MailIcon className="auth-input-icon" />
+                      <input
+                        type="password"
+                        placeholder="ENter your password"
+                        value={formData.password}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            password: e.target.value,
+                          })
+                        }
+                        className="input"
+                      />
+                    </div>
+                  </div>
+
+                  {/** SUBMIT BUTTON */}
+                  <button
+                    className="auth-btn"
+                    type="submit"
+                    disabled={isSigningUp}
+                  >
+                    {isSigningUp ? (
+                      <LoaderIcon className="w-full h-5 animate-spin text-center" />
+                    ) : (
+                      "Create Account"
+                    )}
+                  </button>
                 </form>
+
+                <div className="mt-6 text-center">
+                  <Link to="/login" className="auth-link">
+                    Already have an account ? Login
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
