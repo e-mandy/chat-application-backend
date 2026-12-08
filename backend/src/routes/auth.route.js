@@ -5,6 +5,7 @@ import {
   logout,
   update_profile,
 } from "../controllers/auth.controller.js";
+import { protectedRoute } from "../middlewares/auth.middelware.js";
 
 const authRoutes = express.Router();
 
