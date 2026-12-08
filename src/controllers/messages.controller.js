@@ -1,3 +1,4 @@
+import cloudinary from "../lib/cloudinary.js";
 import Message from "../models/Message.js";
 import User from "../models/User.js";
 
@@ -31,6 +32,35 @@ export const getMessagesByUserId = async (req, res) => {
     res.status(200).json(messages);
   } catch (error) {
     console.log("Error in getMessageByUserId:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const sendMessage = async (req, res) => {
+  try {
+    const { text, image } = req.body;
+    const { id: receiver_id } = req.params;
+    const sender_id = req.user._id;
+
+    let image_url;
+    if (image) {
+      // upload en base64 sur cloudinary
+      const uploadResponse = await cloudinary.uploader.upload(image);
+      image_url = uploadResponse.secure_url;
+    }
+
+    const new_message = new Message({
+      sender_id,
+      receiver_id,
+      text,
+      image: image_url,
+    });
+
+    await new_message.save();
+
+    res.status(201).json(newMessage);
+  } catch (error) {
+    console.log("Error in sendMessage:", error);
     res.status(500).json({ message: "Server error" });
   }
 };
