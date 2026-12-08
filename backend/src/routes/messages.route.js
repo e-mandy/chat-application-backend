@@ -8,6 +8,7 @@ import {
 
 const messagesRoutes = express.Router();
 
+// Il faudra ajouter un rate limiter propre aux messages
 messagesRoutes.use(protectedRoute);
 
 messagesRoutes.get("/contacts", getAllContacts);
