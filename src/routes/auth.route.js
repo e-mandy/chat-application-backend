@@ -15,4 +15,9 @@ authRoutes.post("/logout", logout);
 
 authRoutes.put("/updat-profile", protectedRoute, update_profile);
 
+// Vérifie si un utilisateur est effectivement connecté
+authRoutes.get("/check", protectedRoute, (req, res) =>
+  res.status(200).json(req.user),
+);
+
 export default authRoutes;
