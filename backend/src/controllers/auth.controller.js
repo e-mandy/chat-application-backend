@@ -118,7 +118,7 @@ export const update_profile = async (req, res) => {
       user_id,
       { profile_pic: uploadResponse.secure_url },
       { new: true },
-    );
+    ).select("-password");
 
     res.status(200).json(updatedUser);
   } catch (error) {
