@@ -44,22 +44,19 @@ export const signup = async (req, res) => {
       generateToken(new_user._id, res);
       const savedUser = await new_user.save();
 
+      try {
+        // Pas de await ici
+        sendWelcomeEmail(savedUser.email, savedUser.full_name, ENV.CLIENT_URL);
+      } catch (error) {
+        console.error("Failed to send welcome email:", error);
+      }
+
       res.status(201).json({
         _id: new_user._id,
         full_name: new_user.full_name,
         email: new_user.email,
         profile_pic: new_user.profile_pic,
       });
-
-      try {
-        await sendWelcomeEmail(
-          savedUser.email,
-          savedUser.full_name,
-          ENV.CLIENT_URL,
-        );
-      } catch (error) {
-        console.error("Failed to send welcome email:", error);
-      }
     } else {
       res.status(400).json({
         message: "Invalid user data",
@@ -72,3 +69,30 @@ export const signup = async (req, res) => {
     });
   }
 };
+
+export const login = async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const user = await User.findOne({ email });
+    if (!user) return res.status(400).json({ message: "Invalid credentials" });
+
+    const isPasswrodCorrect = await bcrypt.compare(password, user.password);
+    if (!isPasswrodCorrect)
+      return res.status(400).json({ message: "Invalid creadentials" });
+
+    generateToken(user._id, res);
+
+    res.status(201).json({
+      _id: user._id,
+      full_name: user.full_name,
+      email: user.email,
+      profile_pic: user.profile_pic,
+    });
+  } catch (error) {
+    console.error("Error in login controller", error);
+    res.status(500).json({ messag: "Internal server error" });
+  }
+};
+
+export const logout = (req, res) => {};
