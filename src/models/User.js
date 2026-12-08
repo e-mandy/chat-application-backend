@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema(
       require: true,
       minlength: 6,
     },
-    profilePic: {
+    profile_pic: {
       type: String,
       required: true,
       default: "",
