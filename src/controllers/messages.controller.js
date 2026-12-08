@@ -75,6 +75,16 @@ export const sendMessage = async (req, res) => {
     const { id: receiver_id } = req.params;
     const sender_id = req.user._id;
 
+    if (!text) return res.status(400).json({ message: "Text is required." });
+    if (sender_id.equals(receiver_id))
+      return res
+        .status(400)
+        .json({ message: "Cannot send message to yourself." });
+
+    const receiverExists = await User.find({ _id: receiver_id });
+    if (!receiverExists)
+      return res.status(404).json({ message: "Receiver not found" });
+
     let image_url;
     if (image) {
       // upload en base64 sur cloudinary
