@@ -1,6 +1,7 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import { generateToken } from "../lib/utils.js";
+import { sendWelcomeEmail } from "../emails/emailHandlers.js";
 
 export const signup = async (req, res) => {
   const { full_name, email, password } = req.body;
@@ -40,7 +41,7 @@ export const signup = async (req, res) => {
 
     if (new_user) {
       generateToken(new_user._id, res);
-      await new_user.save();
+      const savedUser = await new_user.save();
 
       res.status(201).json({
         _id: new_user._id,
@@ -52,6 +53,16 @@ export const signup = async (req, res) => {
       res.status(400).json({
         message: "Invalid user data",
       });
+    }
+
+    try {
+      await sendWelcomeEmail(
+        savedUser.email,
+        savedUser.full_name,
+        process.env.CLIENT_URL,
+      );
+    } catch (error) {
+      console.error("Failed to send welcome email:", error);
     }
   } catch (error) {
     console.log("Error in signup controller:", error);
