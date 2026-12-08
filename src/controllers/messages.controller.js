@@ -2,7 +2,7 @@ import cloudinary from "../lib/cloudinary.js";
 import Message from "../models/Message.js";
 import User from "../models/User.js";
 
-export const getAllContacts = async (res, res) => {
+export const getAllContacts = async (req, res) => {
   try {
     const loggedInUserId = req.user._id;
 
@@ -13,6 +13,39 @@ export const getAllContacts = async (res, res) => {
     res.status(200).json(filteredUsers);
   } catch (error) {
     console.log("Error in getAllContacts:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const getChatPartners = async (req, res) => {
+  try {
+    const loggedUserId = req.user._id;
+
+    // find all the messages where the logged user is either sender of receiver
+    const messages = await Message.find({
+      $or: [{ sender_id: loggedUserId }, { receiver_id: loggedUserId }],
+    });
+
+    // Pour éviter les duplications d'id, on transforme le tableau en un Set et on spread dans un autre tableau
+    const chatPartnersIds = [
+      ...new Set(
+        messages.map((msg) =>
+          msg.sender_id.toString() === loggedUserId.toString()
+            ? msg.receiver_id.toString()
+            : msg.sender_id.toString(),
+        ),
+      ),
+    ];
+
+    const chatPartners = await User.find({
+      _id: {
+        $in: chatPartnersIds,
+      },
+    }).select("-password");
+
+    res.status(200).json(chatPartners);
+  } catch (error) {
+    console.log("Error in getChatPatners:", error);
     res.status(500).json({ message: "Server error" });
   }
 };

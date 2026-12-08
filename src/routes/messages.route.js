@@ -1,6 +1,10 @@
 import express from "express";
-import { protectedRoute } from "../middlewares/auth.middelware";
-import { getAllContacts } from "../controllers/messages.controller.js";
+import { protectedRoute } from "../middlewares/auth.middelware.js";
+import {
+  getAllContacts,
+  getMessagesByUserId,
+  sendMessage,
+} from "../controllers/messages.controller.js";
 
 const messagesRoutes = express.Router();
 
