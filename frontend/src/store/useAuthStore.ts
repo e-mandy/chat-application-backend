@@ -16,6 +16,7 @@ interface AuthUserState {
   checkAuth: () => void;
   signup: (data: User) => void;
   login: (data: { email: string; password: string }) => void;
+  logout: () => void;
 }
 
 export const useAuthStore = create<AuthUserState>((set) => ({
@@ -63,6 +64,18 @@ export const useAuthStore = create<AuthUserState>((set) => ({
       toast.error(error.response.data.message);
     } finally {
       set({ isLoginIn: false });
+    }
+  },
+
+  logout: async () => {
+    try {
+      await axiosInstance.post("/auth/logout");
+      set({ authUser: null });
+
+      toast.success("Logged out successfully.");
+    } catch (error) {
+      //@ts-expect-error Dans cette version, nous ne préoccuperons pas tellement du typage.
+      toast.error(error.response.data.message);
     }
   },
 }));
