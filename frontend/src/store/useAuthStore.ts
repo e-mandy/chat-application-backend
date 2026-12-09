@@ -6,6 +6,7 @@ export interface User {
   email: string;
   full_name: string;
   password: string;
+  profile_pic: string;
 }
 
 interface AuthUserState {
@@ -17,6 +18,7 @@ interface AuthUserState {
   signup: (data: User) => void;
   login: (data: { email: string; password: string }) => void;
   logout: () => void;
+  updateProfile: (data: ArrayBuffer | string) => void;
 }
 
 export const useAuthStore = create<AuthUserState>((set) => ({
@@ -73,6 +75,19 @@ export const useAuthStore = create<AuthUserState>((set) => ({
       set({ authUser: null });
 
       toast.success("Logged out successfully.");
+    } catch (error) {
+      //@ts-expect-error Dans cette version, nous ne préoccuperons pas tellement du typage.
+      toast.error(error.response.data.message);
+    }
+  },
+
+  updateProfile: async (data: ArrayBuffer | string) => {
+    try {
+      const res = await axiosInstance.put("/auth/update-profile", {
+        profile_pic: data,
+      });
+      set({ authUser: res.data });
+      toast.success("Profile updated successfully");
     } catch (error) {
       //@ts-expect-error Dans cette version, nous ne préoccuperons pas tellement du typage.
       toast.error(error.response.data.message);
