@@ -22,7 +22,7 @@ function ContactList() {
           className="bg-cyan-500/10 p-4 rounded-lg cursor-pointer hover:bg-cyan-500/20 transition-colors"
         >
           <div className="flex items-center gap-3">
-            <div className={`avater online`}>
+            <div className={`avatar online`}>
               <div className="size-12 rounded-full">
                 <img
                   src={chat.profile_pic || "/avatar.png"}

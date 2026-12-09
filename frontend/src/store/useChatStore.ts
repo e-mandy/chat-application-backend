@@ -10,14 +10,15 @@ interface ChatStateStore {
   activeTab: "chats" | "contacts";
   selectedUser: User | null;
   isUsersLoading: boolean;
-  isMessagesLoading: false;
+  isMessagesLoading: boolean;
   isSoundEnabled: boolean;
 
   toggleSound: () => void;
   setActiveTab: (tab: "chats" | "contacts") => void;
-  setSelectedUser: (data: User) => void;
+  setSelectedUser: (data: User | null) => void;
   getAllContact: () => void;
   getMyChatPatners: () => void;
+  getMessagesByUserId: (user_id: string) => void;
 }
 
 export const useChatStore = create<ChatStateStore>((set, get) => ({
@@ -36,7 +37,7 @@ export const useChatStore = create<ChatStateStore>((set, get) => ({
   },
 
   setActiveTab: (tab) => set({ activeTab: tab }),
-  setSelectedUser: (selectedUser: User) => set({ selectedUser }),
+  setSelectedUser: (selectedUser: User | null) => set({ selectedUser }),
 
   getAllContact: async () => {
     set({ isUsersLoading: true });
@@ -60,6 +61,19 @@ export const useChatStore = create<ChatStateStore>((set, get) => ({
       toast.error(error.response.data.message);
     } finally {
       set({ isUsersLoading: false });
+    }
+  },
+
+  getMessagesByUserId: async (user_id: string) => {
+    set({ isMessagesLoading: true });
+    try {
+      const res = await axiosInstance.get(`/mesSages/${user_id}`);
+      set({ messages: res.data });
+    } catch (error) {
+      // @ts-expect-error On ne traite pas le type des erreurs pour cette version du projet.
+      toast.error(error.response.data.message);
+    } finally {
+      set({ isMessagesLoading: false });
     }
   },
 }));
