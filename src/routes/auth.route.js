@@ -16,7 +16,7 @@ authRoutes.post("/signup", signup);
 authRoutes.post("/login", login);
 authRoutes.post("/logout", logout);
 
-authRoutes.put("/updat-profile", protectedRoute, update_profile);
+authRoutes.put("/update-profile", protectedRoute, update_profile);
 
 // Vérifie si un utilisateur est effectivement connecté
 authRoutes.get("/check", protectedRoute, (req, res) =>
