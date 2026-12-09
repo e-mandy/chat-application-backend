@@ -3,6 +3,7 @@ import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
 
 export interface User {
+  _id: string;
   email: string;
   full_name: string;
   password: string;
