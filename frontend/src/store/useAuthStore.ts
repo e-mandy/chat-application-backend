@@ -11,15 +11,18 @@ interface User {
 interface AuthUserState {
   authUser?: User | null;
   isSigningUp: boolean;
+  isLoginIn: boolean;
   isCheckingAuth: boolean;
   checkAuth: () => void;
   signup: (data: User) => void;
+  login: (data: { email: string; password: string }) => void;
 }
 
 export const useAuthStore = create<AuthUserState>((set) => ({
   authUser: null,
   isCheckingAuth: true,
   isSigningUp: false,
+  isLoginIn: false,
 
   checkAuth: async () => {
     try {
@@ -45,6 +48,21 @@ export const useAuthStore = create<AuthUserState>((set) => ({
       toast.error(error!.response.data.message);
     } finally {
       set({ isSigningUp: false });
+    }
+  },
+
+  login: async (data: { email: string; password: string }) => {
+    set({ isLoginIn: true });
+    try {
+      const res = await axiosInstance.post("/auth/login", data);
+      set({ authUser: res.data });
+
+      toast.success("Logged successfully");
+    } catch (error) {
+      //@ts-expect-error Dans cette version, nous ne préoccuperons pas tellement du typage.
+      toast.error(error.response.data.message);
+    } finally {
+      set({ isLoginIn: false });
     }
   },
 }));
