@@ -14,7 +14,7 @@ interface ChatStateStore {
   isSoundEnabled: boolean;
 
   toggleSound: () => void;
-  setActiveTab: (tab: any) => void;
+  setActiveTab: (tab: "chats" | "contacts") => void;
   getAllContact: () => void;
   getMyChatPatners: () => void;
 }
