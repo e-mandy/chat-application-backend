@@ -3,10 +3,20 @@ import type { User } from "./useAuthStore";
 import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
 
+interface Message {
+  _id: string;
+  sender_id: string;
+  receiver_id: string;
+  text: string | null;
+  image: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface ChatStateStore {
   allContacts: Array<User>;
   chats: Array<User>;
-  messages: [];
+  messages: Array<Message>;
   activeTab: "chats" | "contacts";
   selectedUser: User | null;
   isUsersLoading: boolean;
