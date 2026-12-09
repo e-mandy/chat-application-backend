@@ -1,0 +1,64 @@
+import { create } from "zustand";
+import type { User } from "./useAuthStore";
+import { axiosInstance } from "../lib/axios";
+import toast from "react-hot-toast";
+
+interface ChatStateStore {
+  allContacts: Array<User>;
+  chats: Array<User>;
+  messages: [];
+  activeTab: "chats" | "contacts";
+  selectedUser: User | null;
+  isUsersLoading: boolean;
+  isMessagesLoading: false;
+  isSoundEnabled: boolean;
+
+  toggleSound: () => void;
+  setActiveTab: (tab: any) => void;
+  getAllContact: () => void;
+  getMyChatPatners: () => void;
+}
+
+export const useChatStore = create<ChatStateStore>((set, get) => ({
+  allContacts: [],
+  chats: [],
+  messages: [],
+  activeTab: "chats",
+  selectedUser: null,
+  isUsersLoading: false,
+  isMessagesLoading: false,
+  isSoundEnabled: localStorage.getItem("isSoundEnabled") === "true",
+
+  toggleSound: () => {
+    localStorage.setItem("isSoundEnabled", (!get().isSoundEnabled).toString());
+    set({ isSoundEnabled: !get().isSoundEnabled });
+  },
+
+  setActiveTab: (tab) => set({ activeTab: tab }),
+  setSelectedUser: (selectedUser: User) => set({ selectedUser }),
+
+  getAllContact: async () => {
+    set({ isUsersLoading: true });
+    try {
+      const res = await axiosInstance.get("/messages/contacts");
+      set({ allContacts: res.data });
+    } catch (error) {
+      // @ts-expect-error On ne traite pas le type des erreurs pour cette version du projet.
+      toast.error(error.response.data.message);
+    } finally {
+      set({ isUsersLoading: false });
+    }
+  },
+  getMyChatPatners: async () => {
+    set({ isUsersLoading: true });
+    try {
+      const res = await axiosInstance.get("/messages/chats");
+      set({ chats: res.data });
+    } catch (error) {
+      // @ts-expect-error On ne traite pas le type des erreurs pour cette version du projet.
+      toast.error(error.response.data.message);
+    } finally {
+      set({ isUsersLoading: false });
+    }
+  },
+}));

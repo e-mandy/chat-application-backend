@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
 
-interface User {
+export interface User {
   email: string;
   full_name: string;
   password: string;
