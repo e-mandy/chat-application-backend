@@ -8,7 +8,7 @@ export const generateToken = (user_id, res) => {
     expiresIn: "7d",
   });
 
-  res.cookies("jwt", token, {
+  res.cookie("jwt", token, {
     maxAge: 7 * 24 * 60 * 60 * 1000, // milisseconde
     httpOnly: true, // contre les attaques XSS: cross-site scripting
     sameSite: "strict", // CSRF attacks

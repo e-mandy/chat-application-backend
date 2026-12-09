@@ -22,14 +22,14 @@ export const signup = async (req, res) => {
     }
 
     // check if the email is valid: regex
-    const emailRegex = /^[\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return res.status(400).json({
         message: "Invalid email format",
       });
     }
 
-    const user = User.findOne({ email });
+    const user = await User.findOne({ email: email });
     if (user) return res.status(400).json({ message: "Email already exists" });
 
     const salt = await bcrypt.genSalt(10);
