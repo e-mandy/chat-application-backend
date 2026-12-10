@@ -16,6 +16,10 @@ const io = new Server(server, {
 
 io.use(socketAuthMiddleware);
 
+export function getReceiverSocektId(user_id) {
+  return userSocketMap[user_id];
+}
+
 const userSocketMap = {};
 
 io.on("connection", (socket) => {

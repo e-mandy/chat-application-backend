@@ -1,4 +1,5 @@
 import cloudinary from "../lib/cloudinary.js";
+import { getReceiverSocektId, io } from "../lib/socket.js";
 import Message from "../models/Message.js";
 import User from "../models/User.js";
 
@@ -100,6 +101,12 @@ export const sendMessage = async (req, res) => {
     });
 
     await new_message.save();
+
+    // Si l'utilisateur est connecté, on lui envoie directement le message en temps réel.
+    const receiverSockerId = getReceiverSocektId(receiver_id);
+    if (receiverSockerId) {
+      io.to(receiverSockerId).emit("newMessage", new_message);
+    }
 
     res.status(201).json(new_message);
   } catch (error) {
