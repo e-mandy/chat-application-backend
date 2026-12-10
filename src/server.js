@@ -7,10 +7,10 @@ import authRoutes from "./routes/auth.route.js";
 import { connectDB } from "./lib/db.js";
 import { ENV } from "./lib/env.js";
 import messagesRoutes from "./routes/messages.route.js";
+import { app, server } from "./lib/socket.js";
 
 const PORT = ENV.PORT || 3000;
 
-const app = express();
 const __dirname = path.resolve();
 
 app.use(express.json({ limit: "10mb" })); // req.body
@@ -28,7 +28,7 @@ if (ENV.NODE_ENV == "production") {
   });
 }
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log("Surver is running on this port : " + PORT);
   connectDB();
 });
