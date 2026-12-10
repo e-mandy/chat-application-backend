@@ -55,12 +55,15 @@ export const getMessagesByUserId = async (req, res) => {
     const my_id = req.user._id;
     const { id: userToChatId } = req.params;
 
+    console.log(my_id, userToChatId);
+
     const messages = await Message.find({
       $or: [
-        { senderId: my_id, receiverId: userToChatId },
-        { senderId: userToChatId, receiverId: my_id },
+        { sender_id: my_id, receiver_id: userToChatId },
+        { sender_id: userToChatId, receiver_id: my_id },
       ],
     });
+    console.log(messages);
 
     res.status(200).json(messages);
   } catch (error) {
@@ -81,7 +84,7 @@ export const sendMessage = async (req, res) => {
         .status(400)
         .json({ message: "Cannot send message to yourself." });
 
-    const receiverExists = await User.find({ _id: receiver_id });
+    const receiverExists = await User.findById(receiver_id);
     if (!receiverExists)
       return res.status(404).json({ message: "Receiver not found" });
 
@@ -101,7 +104,7 @@ export const sendMessage = async (req, res) => {
 
     await new_message.save();
 
-    res.status(201).json(newMessage);
+    res.status(201).json(new_message);
   } catch (error) {
     console.log("Error in sendMessage:", error);
     res.status(500).json({ message: "Server error" });
