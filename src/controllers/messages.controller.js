@@ -55,15 +55,12 @@ export const getMessagesByUserId = async (req, res) => {
     const my_id = req.user._id;
     const { id: userToChatId } = req.params;
 
-    console.log(my_id, userToChatId);
-
     const messages = await Message.find({
       $or: [
         { sender_id: my_id, receiver_id: userToChatId },
         { sender_id: userToChatId, receiver_id: my_id },
       ],
     });
-    console.log(messages);
 
     res.status(200).json(messages);
   } catch (error) {
