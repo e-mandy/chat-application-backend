@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { User } from "./useAuthStore";
+import { useAuthStore, type User } from "./useAuthStore";
 import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
 
@@ -16,7 +16,7 @@ interface Message {
 interface ChatStateStore {
   allContacts: Array<User>;
   chats: Array<User>;
-  messages: Array<Message>;
+  messages: Array<Message | any>;
   activeTab: "chats" | "contacts";
   selectedUser: User | null;
   isUsersLoading: boolean;
@@ -29,6 +29,10 @@ interface ChatStateStore {
   getAllContact: () => void;
   getMyChatPatners: () => void;
   getMessagesByUserId: (user_id: string) => void;
+  sendMessage: (data: {
+    image: string | ArrayBuffer | null;
+    text: string | null;
+  }) => void;
 }
 
 export const useChatStore = create<ChatStateStore>((set, get) => ({
@@ -84,6 +88,39 @@ export const useChatStore = create<ChatStateStore>((set, get) => ({
       toast.error(error.response.data.message);
     } finally {
       set({ isMessagesLoading: false });
+    }
+  },
+
+  sendMessage: async (data) => {
+    const { messages } = get();
+    const authUser = useAuthStore.getState().authUser;
+
+    // Optimisation de l'envoie de message
+    const temp_id = `temp-${Date.now()}`;
+
+    const optimisticMessage = {
+      _id: temp_id,
+      sender_id: authUser?._id,
+      receiver_id: get().selectedUser?._id,
+      text: data.text,
+      image: data.image,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    set({ messages: [...messages, optimisticMessage] });
+
+    try {
+      const res = await axiosInstance.post(
+        `/messages/send/${get().selectedUser?._id}`,
+        data,
+      );
+      set({ messages: messages.concat(res.data) });
+    } catch (error) {
+      // On supprime le message optimisé en cas d'échec
+      set({ messages: messages });
+      // @ts-expect-error On ne traite pas le type des erreurs pour cette version du projet.
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
   },
 }));
