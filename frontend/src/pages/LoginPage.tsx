@@ -70,7 +70,7 @@ function LoginPage() {
                       <LockIcon className="auth-input-icon" />
                       <input
                         type="password"
-                        placeholder="ENter your password"
+                        placeholder="Enter your password"
                         value={formData.password}
                         onChange={(e) =>
                           setFormData({
