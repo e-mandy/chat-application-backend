@@ -6,6 +6,15 @@ export const arcjetProtection = async (req, res, next) => {
     const decision = await aj.protect(req);
 
     if (decision.isDenied()) {
+      // TEMP: diagnostic de l'IP vue par Arcjet derrière Cloudflare (à retirer)
+      console.log("Arcjet denied:", {
+        path: req.path,
+        arcjetIp: decision.ip,
+        xff: req.headers["x-forwarded-for"],
+        cfConnectingIp: req.headers["cf-connecting-ip"],
+        reason: decision.reason,
+      });
+
       if (decision.reason.isRateLimit()) {
         return res
           .status(429)
