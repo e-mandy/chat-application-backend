@@ -37,5 +37,6 @@ export const socketAuthMiddleware = async (socket, next) => {
     next();
   } catch (error) {
     console.log("Error in socket authentication", error.message);
+    next(new Error("Unauthorized - Authentication failed"));
   }
 };
